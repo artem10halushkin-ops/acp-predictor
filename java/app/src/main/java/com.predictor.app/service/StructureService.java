@@ -10,10 +10,9 @@ import com.predictor.app.repository.PeptideRepository;
 import org.springframework.data.domain.Example;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
 
 import java.io.BufferedReader;
+import java.io.DataInput;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -118,6 +117,20 @@ public class StructureService {
                 .filter(peptideActivity ->
                         peptideActivity.getActivityClass().equals("mod. active") || peptideActivity.getActivityClass().equals("very active"))
                 .map(p -> p.getPeptide()).toList();
+
+        return peptides;
+    }
+
+    public List<Peptide_Activity> getAllSequences(String name) {
+
+        if (!this.diseaseRepository.findAll().stream().map(Disease::getName).toList().contains(name)) {
+            return List.of();
+        }
+
+        List<Peptide_Activity> peptides;
+
+        peptides = this.peptideActivityRepository.findAll().stream().filter(p -> p.getDisease().getName().equals(name))
+                .toList();
 
         return peptides;
     }

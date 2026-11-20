@@ -2,13 +2,13 @@ package com.predictor.app.controller;
 
 
 import com.predictor.app.entity.Peptide;
+import com.predictor.app.entity.Peptide_Activity;
 import com.predictor.app.service.StructureService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -60,6 +60,33 @@ public class MainController {
 
         return ResponseEntity.badRequest().body(message);
     }
+
+
+    @GetMapping("/download/{name}")
+    public ResponseEntity<byte[]> getSequences(@PathVariable("name") String name) {
+
+        List<Peptide_Activity> list = this.structureService.getAllSequences(name);
+        if (list.isEmpty()) {
+
+            return ResponseEntity.noContent().build();
+        }
+
+        StringBuilder content = new StringBuilder();
+        content.append("ID, Sequence, Activity\n");
+        for (Peptide_Activity pa : list) {
+            content.append(pa.getPeptide().getId()).append(", ").append(pa.getPeptide().getSequence()).append(", ").append(pa.getActivityClass()).append("\n");
+        }
+
+        byte[] contentInBytes = content.toString().getBytes(StandardCharsets.UTF_8);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.TEXT_PLAIN);
+        headers.setContentDispositionFormData("attachment", "activities_peptides.csv");
+
+
+        return ResponseEntity.ok().headers(headers).contentLength(contentInBytes.length).body(contentInBytes);
+    }
+
 
     @GetMapping("/download")
     public ResponseEntity<byte[]> getActiveSequences() {
