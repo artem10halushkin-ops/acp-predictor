@@ -3,6 +3,7 @@ import pandas as pd
 import joblib
 import re
 from sklearn.impute import KNNImputer
+from features import extract_biophysical_features
 
 disease_name = "breast_cancer"
 df = pd.read_csv("activities_peptides.csv")
@@ -20,5 +21,9 @@ if df["target"].nunique() < 2:
 
 
 
-def
+def build_pipeline() -> Pipeline:
+	biophysics = Pipeline( [ ("extract", FunctionTransformer(extract_biophysical_features) ),
+	 						("imputer", SimpleImputer(strategy="median") )])
+
+
 

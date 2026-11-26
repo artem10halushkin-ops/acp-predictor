@@ -1,3 +1,5 @@
+import peptides
+import pandas as pd
 
 def extract_biophysical_features(seq_series):
 	rows = []
