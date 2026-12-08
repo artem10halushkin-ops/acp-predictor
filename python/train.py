@@ -47,6 +47,6 @@ if __name__ == "__main__":
     y_preds = (y_probs >= 0.6).astype(int)
 
     pipeline.fit(X, y)
-    joblib.dump(pipeline, "acp_model.joblib")
+    joblib.dump(pipeline, "models/acp_model.joblib")
 
 
