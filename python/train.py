@@ -30,22 +30,22 @@ def build_pipeline() -> Pipeline:
 	 						 ("scaler", StandardScaler()),
 	 						 ("clf", RandomForestClassifier(n_estimators=300, class_weight="balanced", random_state=42))])
 
-	if __name__ == "__main__":
+if __name__ == "__main__":
 
 
-		url = "http://localhost:8080/api/data/download/"
-		db = load_and_clean(url)
-		if db == None:
+	url = "http://localhost:8080/api/data/download/"
+	db = load_and_clean(url)
+	if db == None:
 			break
 
-		X = df["Sequence"]
-		y = df["target"]
+	X = df["Sequence"]
+	y = df["target"]
 
-		pipeline = build_pipeline()
-        cv = StratifiedKFold(n_splits=4, shuffle=True, random_state=42)
-        y_probs = cross_val_predict(pipeline, X, y, cv=cv, method="predict_proba")[:, 1]
-        y_preds = (y_probs >= 0.6).astype(int)
+	pipeline = build_pipeline()
+    cv = StratifiedKFold(n_splits=4, shuffle=True, random_state=42)
+    y_probs = cross_val_predict(pipeline, X, y, cv=cv, method="predict_proba")[:, 1]
+    y_preds = (y_probs >= 0.6).astype(int)
 
-        pipeline.fit(X, y)
+    pipeline.fit(X, y)
 
 
