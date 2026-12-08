@@ -4,7 +4,6 @@ package com.predictor.app.controller;
 import com.predictor.app.entity.Peptide;
 import com.predictor.app.entity.Peptide_Activity;
 import com.predictor.app.service.StructureService;
-import jakarta.websocket.server.PathParam;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -126,9 +125,9 @@ public class MainController {
 
 
     @PostMapping("results/upload")
-    public ResponseEntity<Integer> uploadResult(@PathParam("") List<String> list) {
+    public ResponseEntity<Integer> uploadResult(@RequestBody(required = false) List<String> list) {
 
-        if (list.isEmpty()) {
+        if (list == null || list.isEmpty()) {
 
             return ResponseEntity.badRequest().body(0);
         }
@@ -137,6 +136,14 @@ public class MainController {
         this.activePeptides.addAll(list);
         int sizeOfList = this.activePeptides.size();
         return ResponseEntity.accepted().body(sizeOfList);
+    }
+
+    @GetMapping("results")
+    public ResponseEntity<List<String>> getResults() {
+        if (this.activePeptides.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(this.activePeptides);
     }
 
 
