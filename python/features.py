@@ -5,11 +5,11 @@ def extract_biophysical_features(seq_series):
 	rows = []
 	for seq in seq_series:
 		p = peptides.Peptide(seq)
-		features = p.descriptors()
-		features.update(p.frequencies())
-		features["charge"] = p.charge(pH=7.4)
-		features["hydrophobicity"] = p.hydrophobicity()
-		features["hydrophobic_moment"] = p.hydrophobic_moment()
+		feats = p.descriptors()
+		feats.update(p.frequencies())
+		feats["charge"] = p.charge(pH=7.4)
+		feats["hydrophobicity"] = p.hydrophobicity()
+		feats["hydrophobic_moment"] = p.hydrophobic_moment()
 		feats["boman"] = p.boman()
 		feats["aliphatic_index"] = p.aliphatic_index()
 		feats["isoelectric_point"] = p.isoelectric_point()
