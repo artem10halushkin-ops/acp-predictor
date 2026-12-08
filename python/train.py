@@ -4,6 +4,7 @@ import joblib
 import re
 from sklearn.impute import KNNImputer
 from features import extract_biophysical_features
+from sklearn.pipeline import Pipeline
 
 
 def load_and_clean(source:str)-> pd.DataFrame:
@@ -16,7 +17,7 @@ def load_and_clean(source:str)-> pd.DataFrame:
 	df = drop.drop_duplicates(subset=["Sequence"])
 
 	positive_labels = { "mod. active", "very active"}
-	df["target"] = df["Activity"].apply(lambda x: if x in positive_labels 1 else 0)
+	df["target"] = df["Activity"].apply(lambda x: 1 if x in positive_labels else 0
 
 	if df["target"].nunique() < 2:
 		raise ValueError(" only one type of activity")
@@ -24,15 +25,17 @@ def load_and_clean(source:str)-> pd.DataFrame:
 
 
 def build_pipeline() -> Pipeline:
-	biophysics = Pipeline( [ ("extract", FunctionTransformer(extract_biophysical_features) ),
-	 						("imputer", SimpleImputer(strategy="median") )])
+	return Pipeline( [ ("extract", FunctionTransformer(extract_biophysical_features) ),
+	 						("imputer", SimpleImputer(strategy="median") ),
+	 						 ("scaler", StandardScaler()),
+	 						 ("clf", RandomForestClassifier(n_estimators=300, class_weight="balanced", random_state=42))])
 
-	if __name__ = "main":
+	if __name__ == "__main__":
 
 
 		url = "http://localhost:8080/api/data/download/"
 		db = load_and_clean(url)
-		if db == NULL:
+		if db == None:
 			break
 
 		X = df["Sequence"]
@@ -42,5 +45,7 @@ def build_pipeline() -> Pipeline:
         cv = StratifiedKFold(n_splits=4, shuffle=True, random_state=42)
         y_probs = cross_val_predict(pipeline, X, y, cv=cv, method="predict_proba")[:, 1]
         y_preds = (y_probs >= 0.6).astype(int)
+
+        pipeline.fit(X, y)
 
 
