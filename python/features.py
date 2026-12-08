@@ -17,4 +17,4 @@ def extract_biophysical_features(seq_series):
 		feats["molecular_weight"] = p.molecular_weight()
 		feats["length"] = len(seq)
 		rows.append(feats)
-	return pd.DataFrame(rows).fillna(0,0)
+	return pd.DataFrame(rows).fillna(0.0)
