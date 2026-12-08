@@ -4,6 +4,7 @@ package com.predictor.app.controller;
 import com.predictor.app.entity.Peptide;
 import com.predictor.app.entity.Peptide_Activity;
 import com.predictor.app.service.StructureService;
+import jakarta.websocket.server.PathParam;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -12,20 +13,22 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/data")
+@RequestMapping("api/")
 public class MainController {
 
     private final StructureService structureService;
+    private final List<String> activePeptides = new ArrayList<>();
 
     public MainController(StructureService structureService) {
         this.structureService = structureService;
     }
 
 
-    @PostMapping("/upload")
+    @PostMapping("data/upload")
     public ResponseEntity<String> uploadTable(MultipartFile file) {
         String message = "";
         try {
@@ -62,7 +65,7 @@ public class MainController {
     }
 
 
-    @GetMapping("/download/{name}")
+    @GetMapping("data/download/{name}")
     public ResponseEntity<byte[]> getSequences(@PathVariable("name") String name) {
 
         List<Peptide_Activity> list = this.structureService.getAllSequences(name);
@@ -88,7 +91,7 @@ public class MainController {
     }
 
 
-    @GetMapping("/download")
+    @GetMapping("data/download")
     public ResponseEntity<byte[]> getActiveSequences() {
 
         List<Peptide> list = this.structureService.getAllActiveSequences();
@@ -114,11 +117,26 @@ public class MainController {
     }
 
 
-    @DeleteMapping("/clear")
+    @DeleteMapping("data/clear")
     public ResponseEntity<Void> clearTheTables() {
 
         this.structureService.clearAllTheTables();
         return ResponseEntity.noContent().build();
+    }
+
+
+    @PostMapping("results/upload")
+    public ResponseEntity<Integer> uploadResult(@PathParam("") List<String> list) {
+
+        if (list.isEmpty()) {
+
+            return ResponseEntity.badRequest().body(0);
+        }
+
+        this.activePeptides.clear();
+        this.activePeptides.addAll(list);
+        int sizeOfList = this.activePeptides.size();
+        return ResponseEntity.accepted().body(sizeOfList);
     }
 
 
