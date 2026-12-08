@@ -36,7 +36,7 @@ if __name__ == "__main__":
 	url = "http://localhost:8080/api/data/download/"
 	db = load_and_clean(url)
 	if db == None:
-			break
+		break
 
 	X = df["Sequence"]
 	y = df["target"]
