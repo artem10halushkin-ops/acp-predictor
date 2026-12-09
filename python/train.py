@@ -13,11 +13,11 @@ def load_and_clean(source:str)-> pd.DataFrame:
 	df.columns = df.columns.str.trim()
 	df["Sequence"]=df["Sequence"].astype(str).str.strip().str.upper()
 	df["Activity"]=df["Activity"].astype(str).str.strip().str.lower()
-	df = df[df["Sequence"]].apply(lambda s: bool(re.fullmatch((r"[ACDEFGHIKLMNPQRSTVWY]+", s))]
+	df = df[ df["Sequence"]].apply(lambda s: bool(re.fullmatch((r"[ACDEFGHIKLMNPQRSTVWY]+", s))))
 	df = drop.drop_duplicates(subset=["Sequence"])
 
 	positive_labels = { "mod. active", "very active"}
-	df["target"] = df["Activity"].apply(lambda x: 1 if x in positive_labels else 0
+	df["target"] = df["Activity"].apply(lambda x: 1 if x in positive_labels else 0 )
 
 	if df["target"].nunique() < 2:
 		raise ValueError(" only one type of activity")
@@ -36,17 +36,17 @@ if __name__ == "__main__":
 	url = "http://localhost:8080/api/data/download/"
 	db = load_and_clean(url)
 	if db == None:
-		break
+		raise ValueError("Database session is None")
 
 	X = df["Sequence"]
 	y = df["target"]
 
 	pipeline = build_pipeline()
-    cv = StratifiedKFold(n_splits=4, shuffle=True, random_state=42)
-    y_probs = cross_val_predict(pipeline, X, y, cv=cv, method="predict_proba")[:, 1]
-    y_preds = (y_probs >= 0.6).astype(int)
+	cv = StratifiedKFold(n_splits=4, shuffle=True, random_state=42)
+	y_probs = cross_val_predict(pipeline, X, y, cv=cv, method="predict_proba")[:, 1]
+	y_preds = (y_probs >= 0.6).astype(int)
 
-    pipeline.fit(X, y)
-    joblib.dump(pipeline, "models/acp_model.joblib")
+	pipeline.fit(X, y)
+	joblib.dump(pipeline, "models/acp_model.joblib")
 
 
